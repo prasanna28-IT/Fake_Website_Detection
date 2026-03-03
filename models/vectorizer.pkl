@@ -1,0 +1,3 @@
+Binary vectorizer file - Placeholder
+This file would contain a pickled TF-IDF vectorizer in production.
+For development, train using: python src/models/train.py

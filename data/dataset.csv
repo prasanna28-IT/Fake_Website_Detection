@@ -1,0 +1,11 @@
+url,label,domain_length,special_char_count,protocol_type
+http://example.com,0,11,1,http
+https://suspicious-site-phishing.com,1,25,3,https
+http://legitimate-bank.com,0,18,1,http
+https://payp@l-verify.com,1,17,2,https
+http://google.com,0,10,0,http
+https://malware-download-now.net,1,24,3,https
+http://github.com,0,10,0,http
+https://update-windows-urgent.com,1,24,2,https
+http://stackoverflow.com,0,15,1,http
+https://confirm-account-details.biz,1,26,3,https

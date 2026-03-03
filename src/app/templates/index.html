@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake Website Detection - NLP</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+            max-width: 700px;
+            width: 100%;
+            padding: 50px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 5px;
+            text-align: center;
+            font-size: 32px;
+        }
+        
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 15px;
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: 600;
+            font-size: 15px;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+            font-family: 'Courier New', monospace;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .result {
+            margin-top: 35px;
+            display: none;
+        }
+        
+        .result.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .alert {
+            padding: 18px;
+            border-radius: 8px;
+            border-left: 4px solid;
+            margin-bottom: 15px;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border-left-color: #28a745;
+        }
+        
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border-left-color: #dc3545;
+        }
+        
+        .alert strong {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 17px;
+        }
+        
+        .confidence-bar {
+            margin-top: 15px;
+        }
+        
+        .confidence-label {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .bar {
+            width: 100%;
+            height: 8px;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px;
+            transition: width 0.5s ease-out;
+        }
+        
+        .features {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+        
+        .feature-item {
+            margin: 8px 0;
+            color: #555;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            color: #667eea;
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error-message {
+            color: #dc3545;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Fake Website Detection</h1>
+        <p class="subtitle">Detect phishing and suspicious websites using NLP</p>
+        
+        <div class="input-group">
+            <label for="url">Enter URL:</label>
+            <input type="text" id="url" placeholder="https://example.com" />
+        </div>
+        
+        <button class="btn" id="checkBtn" onclick="checkURL()">Check URL</button>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Analyzing URL...</p>
+        </div>
+        
+        <div class="result" id="result">
+            <div id="resultContent"></div>
+        </div>
+    </div>
+    
+    <script>
+        // Allow Enter key to check URL
+        document.getElementById('url').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                checkURL();
+            }
+        });
+        
+        function checkURL() {
+            const url = document.getElementById('url').value.trim();
+            const btn = document.getElementById('checkBtn');
+            
+            if (!url) {
+                showError('Please enter a URL');
+                return;
+            }
+            
+            // Disable button and show loading
+            btn.disabled = true;
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('result').classList.remove('show');
+            
+            fetch('/check', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ url: url })
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                document.getElementById('loading').style.display = 'none';
+                btn.disabled = false;
+                
+                if (data.error) {
+                    showError(data.error);
+                } else {
+                    displayResult(data);
+                }
+            })
+            .catch(error => {
+                document.getElementById('loading').style.display = 'none';
+                btn.disabled = false;
+                console.error('Error:', error);
+                showError('Error checking URL: ' + error.message);
+            });
+        }
+        
+        function showError(message) {
+            const resultDiv = document.getElementById('result');
+            const html = `
+                <div class="alert alert-danger">
+                    <strong>Error</strong>
+                    <p>${message}</p>
+                </div>
+            `;
+            document.getElementById('resultContent').innerHTML = html;
+            resultDiv.classList.add('show');
+        }
+        
+        function displayResult(data) {
+            const resultDiv = document.getElementById('result');
+            const isPhishing = data.prediction === 'Phishing';
+            const alertClass = isPhishing ? 'alert-danger' : 'alert-success';
+            const confidencePercent = Math.round(data.confidence * 100);
+            
+            // Build result HTML
+            let html = `
+                <div class="alert ${alertClass}">
+                    <strong>${data.prediction}</strong>
+                    <p>${data.message}</p>
+                    
+                    <div class="confidence-bar">
+                        <div class="confidence-label">
+                            <span>Analysis Confidence</span>
+                            <span>${confidencePercent}%</span>
+                        </div>
+                        <div class="bar">
+                            <div class="bar-fill" style="width: ${confidencePercent}%"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Add features if available
+            if (data.features) {
+                html += '<div class="features"><strong>URL Features:</strong>';
+                const features = data.features;
+                html += `<div class="feature-item">• Domain Length: ${features.domain_length} characters</div>`;
+                html += `<div class="feature-item">• Special Characters: ${features.special_char_count}</div>`;
+                html += `<div class="feature-item">• Dots in URL: ${features.dot_count}</div>`;
+                html += `<div class="feature-item">• Dashes in URL: ${features.dash_count}</div>`;
+                html += `<div class="feature-item">• Protocol: ${features.has_https === 1 ? '✓ HTTPS (Secure)' : '✗ HTTP (Insecure)'}</div>`;
+                html += `<div class="feature-item">• Suspicious Keywords: ${features.has_suspicious_keywords === 1 ? '⚠️ Yes' : '✓ No'}</div>`;
+                html += `</div>`;
+            }
+            
+            document.getElementById('resultContent').innerHTML = html;
+            resultDiv.classList.add('show');
+        }
+    </script>
+</body>
+</html>

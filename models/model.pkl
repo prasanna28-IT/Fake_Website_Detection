@@ -1,0 +1,3 @@
+Binary model file - Placeholder
+This file would contain a pickled scikit-learn RandomForest model in production.
+For development, train using: python src/models/train.py
